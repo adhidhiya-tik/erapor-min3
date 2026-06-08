@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Rapor TIK - MIN 3 Kota Tangerang Selatan</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #4c8c4a;
+            --secondary: #2e7d32;
+            --dark: #333;
+            --light: #f4f6f4;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 24px; }
+        header p { margin: 5px 0 0 0; font-size: 14px; opacity: 0.9; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .grid-config {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary-light);
+        }
+        
+        .card h3 { margin-top: 0; color: var(--primary); border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        
+        label { display: block; margin: 10px 0 5px; font-weight: bold; font-size: 14px; }
+        select, input, button {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background-color: var(--primary-light); }
+        button.btn-danger { background-color: #c62828; }
+        button.btn-danger:hover { background-color: #e53935; }
+        
+        .weight-inputs {
+            display: flex;
+            gap: 10px;
+        }
+        .weight-inputs div { flex: 1; }
+        
+        .table-responsive {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        th { background-color: var(--primary); color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .input-nilai {
+            width: 60px;
+            text-align: center;
+            margin: 0;
+            padding: 4px;
+        }
+        
+        .badge {
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            display: inline-block;
+            margin: 2px;
+        }
+        .badge-delete {
+            background: #ffcdd2;
+            color: #c62828;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MIN 3 KOTA TANGERANG SELATAN</h1>
+    <p>Sistem Perekapan Nilai Raport Otomatis - Mata Pelajaran TIK</p>
+</header>
+
+<div class="container">
+    <!-- Bagian Pengaturan & Input -->
+    <div class="grid-config">
+        <!-- Pilih Kelas -->
+        <div class="card">
+            <h3>1. Pilih Kelas</h3>
+            <label for="pilihKelas">Kelas Aktif:</label>
+            <select id="pilihKelas" onchange="renderSemua()">
+                <!-- Rombel sesuai permintaan -->
+                <option value="1A">Kelas 1A</option><option value="1B">Kelas 1B</option><option value="1C">Kelas 1C</option>
+                <option value="2A">Kelas 2A</option><option value="2B">Kelas 2B</option>
+                <option value="3A">Kelas 3A</option><option value="3B">Kelas 3B</option>
+                <option value="4A">Kelas 4A</option><option value="4B">Kelas 4B</option><option value="4C">Kelas 4C</option>
+                <option value="5A">Kelas 5A</option><option value="5B">Kelas 5B</option><option value="5C">Kelas 5C</option>
+                <option value="6A">Kelas 6A</option><option value="6B">Kelas 6B</option><option value="6C">Kelas 6C</option>
+            </select>
+            
+            <div id="infoKelas6" style="color: #c62828; font-size: 12px; font-weight: bold; display: none;">
+                * Kelas 6 mengaktifkan kolom Ujian Praktek.
+            </div>
+        </div>
+
+        <!-- Atur Bobot Nilai -->
+        <div class="card">
+            <h3>2. Bobot Penilaian (%)</h3>
+            <div class="weight-inputs">
+                <div>
+                    <label>PH</label>
+                    <input type="number" id="bobotPH" value="40" onchange="simpanBobot()">
+                </div>
+                <div>
+                    <label>UAS</label>
+                    <input type="number" id="bobotUAS" value="60" onchange="simpanBobot()">
+                </div>
+                <div id="boxBobotPraktek" style="display:none;">
+                    <label>Praktek</label>
+                    <input type="number" id="bobotPraktek" value="0" onchange="simpanBobot()">
+                </div>
+            </div>
+            <p id="totalBobot" style="font-size: 12px; font-weight: bold; color: green; margin: 5px 0 0 0;">Total: 100%</p>
+        </div>
+
+        <!-- Kelola Siswa & Materi -->
+        <div class="card">
+            <h3>3. Tambah Siswa / Materi</h3>
+            <label>Tambah Siswa Baru:</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="text" id="namaSiswaBaru" placeholder="Nama Siswa">
+                <button onclick="tambahSiswa()" style="width: auto;">+</button>
+            </div>
+
+            <label>Tambah Materi/Tugas PH:</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="text" id="materiBaru" placeholder="Contoh: PH 1, PH 2">
+                <button onclick="tambahMateri()" style="width: auto;">+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Nilai Utama -->
+    <div class="table-responsive">
+        <h2 style="margin-top: 0; color: var(--primary);" id="judulTabel">Daftar Nilai Kelas</h2>
+        
+        <!-- Daftar materi aktif untuk dihapus jika perlu -->
+        <div style="margin-bottom: 15px;">
+            <span style="font-size: 13px; font-weight: bold;">Materi PH terdaftar (Klik untuk hapus):</span>
+            <div id="daftarMateriBadges" style="margin-top: 5px;"></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr id="headerTabel">
+                    <!-- Kolom dinamis diisi oleh JS -->
+                </tr>
+            </thead>
+            <tbody id="bodyTabel">
+                <!-- Data siswa diisi oleh JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Struktur Data Default
+    let dataSekolah = JSON.parse(localStorage.getItem('min3_data')) || {};
+    let bobotData = JSON.parse(localStorage.getItem('min3_bobot')) || {
+        PH: 40, UAS: 60, Praktek: 0
+    };
+
+    const daftarKelas = ["1A","1B","1C","2A","2B","3A","3B","4A","4B","4C","5A","5B","5C","6A","6B","6C"];
+
+    // Inisialisasi struktur kelas jika belum ada
+    daftarKelas.forEach(k => {
+        if (!dataSekolah[k]) {
+            dataSekolah[k] = { siswa: [], materi: ["PH 1"] };
+        }
+    });
+
+    // Simpan data ke LocalStorage
+    function saveData() {
+        localStorage.setItem('min3_data', JSON.stringify(dataSekolah));
+    }
+
+    function simpanBobot() {
+        let ph = parseInt(document.getElementById('bobotPH').value) || 0;
+        let uas = parseInt(document.getElementById('bobotUAS').value) || 0;
+        let praktek = parseInt(document.getElementById('bobotPraktek').value) || 0;
+        
+        let kelasAktif = document.getElementById('pilihKelas').value;
+        if(!kelasAktif.startsWith('6')) { praktek = 0; }
+
+        let total = ph + uas + praktek;
+        const txtTotal = document.getElementById('totalBobot');
+        txtTotal.innerText = `Total: ${total}%`;
+        
+        if(total !== 100) {
+            txtTotal.style.color = 'red';
+        } else {
+            txtTotal.style.color = 'green';
+        }
+
+        bobotData = { PH: ph, UAS: uas, Praktek: praktek };
+        localStorage.setItem('min3_bobot', JSON.stringify(bobotData));
+        renderSemua();
+    }
+
+    // Tambah Siswa Manual
+    function tambahSiswa() {
+        let kelas = document.getElementById('pilihKelas').value;
+        let nama = document.getElementById('namaSiswaBaru').value.trim();
+        if(!nama) return alert("Nama tidak boleh kosong!");
+
+        let idSiswa = 's_' + Date.now();
+        dataSekolah[kelas].siswa.push({
+            id: idSiswa,
+            nama: nama,
+            nilaiPH: {},
+            nilaiUAS: 0,
+            nilaiPraktek: 0
+        });
+
+        document.getElementById('namaSiswaBaru').value = '';
+        saveData();
+        renderSemua();
+    }
+
+    // Hapus Siswa Manual
+    function hapusSiswa(idSiswa) {
+        if(confirm("Apakah Anda yakin ingin menghapus siswa ini beserta nilainya?")) {
+            let kelas = document.getElementById('pilihKelas').value;
+            dataSekolah[kelas].siswa = dataSekolah[kelas].siswa.filter(s => s.id !== idSiswa);
+            saveData();
+            renderSemua();
+        }
+    }
+
+    // Tambah Materi PH
+    function tambahMateri() {
+        let kelas = document.getElementById('pilihKelas').value;
+        let materi = document.getElementById('materiBaru').value.trim();
+        if(!materi) return alert("Nama Materi tidak boleh kosong!");
+
+        if(dataSekolah[kelas].materi.includes(materi)) {
+            return alert("Materi sudah ada!");
+        }
+
+        dataSekolah[kelas].materi.push(materi);
+        document.getElementById('materiBaru').value = '';
+        saveData();
+        renderSemua();
+    }
+
+    // Hapus Materi PH
+    function hapusMateri(materiNama) {
+        if(confirm(`Hapus materi "${materiNama}"? Nilai siswa pada materi ini akan dihapus.`)) {
+            let kelas = document.getElementById('pilihKelas').value;
+            dataSekolah[kelas].materi = dataSekolah[kelas].materi.filter(m => m !== materiNama);
+            
+            // bersihkan nilai siswa untuk materi ini
+            dataSekolah[kelas].siswa.forEach(s => {
+                delete s.nilaiPH[materiNama];
+            });
+
+            saveData();
+            renderSemua();
+        }
+    }
+
+    // Update Nilai Realtime saat diketik
+    function updateNilai(idSiswa, tipe, materiAtauValue, elm) {
+        let kelas = document.getElementById('pilihKelas').value;
+        let siswa = dataSekolah[kelas].siswa.find(s => s.id === idSiswa);
+        let val = parseFloat(elm.value) || 0;
+
+        if(tipe === 'PH') {
+            siswa.nilaiPH[materiAtauValue] = val;
+        } else if(tipe === 'UAS') {
+            siswa.nilaiUAS = val;
+        } else if(tipe === 'Praktek') {
+            siswa.nilaiPraktek = val;
+        }
+
+        saveData();
+        
+        // Hitung ulang raport baris ini secara langsung tanpa reload seluruh tabel
+        let rataPH = 0;
+        let daftarMateri = dataSekolah[kelas].materi;
+        if(daftarMateri.length > 0) {
+            let totalPH = 0;
+            daftarMateri.forEach(m => totalPH += (siswa.nilaiPH[m] || 0));
+            rataPH = totalPH / daftarMateri.length;
+        }
+
+        document.getElementById(`avgPH_${idSiswa}`).innerText = rataPH.toFixed(1);
+
+        // Hitung nilai akhir berdasarkan bobot
+        let bPH = bobotData.PH / 100;
+        let bUAS = bobotData.UAS / 100;
+        let bPrak = (kelas.startsWith('6') ? bobotData.Praktek : 0) / 100;
+
+        let nilaiAkhir = (rataPH * bPH) + (siswa.nilaiUAS * bUAS) + ((siswa.nilaiPraktek || 0) * bPrak);
+        document.getElementById(`raport_${idSiswa}`).innerText = nilaiAkhir.toFixed(1);
+    }
+
+    // Render Tampilan Utama
+    function renderSemua() {
+        let kelas = document.getElementById('pilihKelas').value;
+        let isKelas6 = kelas.startsWith('6');
+
+        // Atur tampilan visual kelas 6 khusus ujian praktek
+        document.getElementById('infoKelas6').style.display = isKelas6 ? 'block' : 'none';
+        document.getElementById('boxBobotPraktek').style.display = isKelas6 ? 'block' : 'none';
+        document.getElementById('judulTabel').innerText = `Daftar Nilai TIK - Kelas ${kelas}`;
+
+        // Render Badges Materi PH
+        let badgesHtml = '';
+        dataSekolah[kelas].materi.forEach(m => {
+            badgesHtml += `<span class="badge badge-delete" onclick="hapusMateri('${m}')">${m} ✕</span>`;
+        });
+        document.getElementById('daftarMateriBadges').innerHTML = badgesHtml || 'Tidak ada materi.';
+
+        // Render Header Tabel Dinamis
+        let headerHtml = `<th>No</th><th style="text-align:left;">Nama Siswa</th>`;
+        dataSekolah[kelas].materi.forEach(m => {
+            headerHtml += `<th>${m}</th>`;
+        });
+        headerHtml += `<th>Rata-Rata PH</th><th>UAS</th>`;
+        if(isKelas6) {
+            headerHtml += `<th>Ujian Praktek</th>`;
+        }
+        headerHtml += `<th>Nilai Raport</th><th>Aksi</th>`;
+        document.getElementById('headerTabel').innerHTML = headerHtml;
+
+        // Render Body Tabel (Data Siswa)
+        let bodyHtml = '';
+        if(dataSekolah[kelas].siswa.length === 0) {
+            let totalKolom = 5 + dataSekolah[kelas].materi.length + (isKelas6 ? 1 : 0);
+            bodyHtml = `<tr><td colspan="${totalKolom}">Belum ada data siswa. Silahkan tambah siswa di kolom atas.</td></tr>`;
+        } else {
+            dataSekolah[kelas].siswa.forEach((s, index) => {
+                let totalPH = 0;
+                let listMateri = dataSekolah[kelas].materi;
+                
+                // Kolom nomor & nama
+                bodyHtml += `<tr>`;
+                bodyHtml += `<td>${index + 1}</td>`;
+                bodyHtml += `<td style="text-align:left; font-weight:bold;">${s.nama}</td>`;
+
+                // Kolom nilai PH per materi
+                listMateri.forEach(m => {
+                    let n = s.nilaiPH[m] || 0;
+                    totalPH += n;
+                    bodyHtml += `<td><input type="number" class="input-nilai" value="${n}" min="0" max="100" oninput="updateNilai('${s.id}', 'PH', '${m}', this)"></td>`;
+                });
+
+                let rataPH = listMateri.length > 0 ? (totalPH / listMateri.length) : 0;
+                bodyHtml += `<td id="avgPH_${s.id}" style="background:#e8f5e9; font-weight:bold;">${rataPH.toFixed(1)}</td>`;
+
+                // Kolom UAS
+                bodyHtml += `<td><input type="number" class="input-nilai" value="${s.nilaiUAS || 0}" min="0" max="100" oninput="updateNilai('${s.id}', 'UAS', null, this)"></td>`;
+
+                // Kolom Praktek (Khusus Kelas 6)
+                if(isKelas6) {
+                    bodyHtml += `<td><input type="number" class="input-nilai" value="${s.nilaiPraktek || 0}" min="0" max="100" oninput="updateNilai('${s.id}', 'Praktek', null, this)"></td>`;
+                }
+
+                // Hitung nilai akhir nilai raport otomatis sesuai bobot
+                let bPH = bobotData.PH / 100;
+                let bUAS = bobotData.UAS / 100;
+                let bPrak = (isKelas6 ? bobotData.Praktek : 0) / 100;
+                let nilaiAkhir = (rataPH * bPH) + ((s.nilaiUAS || 0) * bUAS) + ((s.nilaiPraktek || 0) * bPrak);
+
+                bodyHtml += `<td id="rap_${s.id}" style="background:#c8e6c9; font-weight:bold; font-size:16px; color:#1b5e20;"><span id="raport_${s.id}">${nilaiAkhir.toFixed(1)}</span></td>`;
+                
+                // Tombol Hapus Siswa
+                bodyHtml += `<td><button class="btn-danger" style="padding:4px 8px; margin:0; width:auto;" onclick="hapusSiswa('${s.id}')">Hapus</button></td>`;
+                bodyHtml += `</tr>`;
+            });
+        }
+        document.getElementById('bodyTabel').innerHTML = bodyHtml;
+    }
+
+    // Set nilai awal input bobot di layar saat pertama kali buka
+    document.getElementById('bobotPH').value = bobotData.PH;
+    document.getElementById('bobotUAS').value = bobotData.UAS;
+    document.getElementById('bobotPraktek').value = bobotData.Praktek;
+
+    // Jalankan aplikasi pertama kali
+    renderSemua();
+    simpanBobot(); // memicu validasi total bobot 100% awal
+</script>
+
+</body>
+</html>
